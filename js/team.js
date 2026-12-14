@@ -149,7 +149,19 @@ function updateTeamButton(pokemon) {
  *   - c'est la seule fonction qui affiche l'équipe : après elle, tout l'écran dit la même chose que team.
  */
 function renderTeam() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « renderTeam ».
+  // 1. Les deux compteurs
+  document.querySelector('#team-count').textContent = team.length;
+  document.querySelector('#team-count-badge').textContent = team.length;
+
+  // 2. Les cartes de la liste : marquées si leur Pokémon est dans l'équipe
+  document.querySelectorAll('.card').forEach((card) => {
+    // toggle(classe, condition) : ajoute la classe si la condition est vraie, l'enlève sinon
+    card.classList.toggle('card-in-team', isInTeam(Number(card.dataset.id)));
+  });
+
+  // 3. Pas d'enregistrement possible avec une équipe vide
+  document.querySelector('#team-form button').disabled = team.length === 0;
+
   // TODO ★★★ Les emplacements de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
 }
 
