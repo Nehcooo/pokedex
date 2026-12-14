@@ -39,7 +39,9 @@ const STAT_LABELS = {
  * @returns {string}
  */
 function formatNumber(id) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
+  let newId = `00${id}`;
+
+  return newId.slice(-3);
 }
 
 /**
@@ -61,7 +63,9 @@ function formatNumber(id) {
  * @returns {string}
  */
 function getFrenchName(names) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
+  const name = names.find((element) => element.language === "fr");
+
+  return name ? name.name : "";
 }
 
 /**
@@ -86,7 +90,7 @@ function getFrenchName(names) {
  * @returns {string}
  */
 function getImage(sprites) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
+  return sprites.other["official-artwork"].front_default;
 }
 
 // ---------- ★★ Une fonction par champ, puis l'assemblage ----------
@@ -106,7 +110,9 @@ function getImage(sprites) {
  * @returns {string}
  */
 function formatHeight(decimeters) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  let result = (decimeters / 10);
+
+  return result.toFixed(1).replace(".", ",") + " m";
 }
 
 /**
@@ -124,8 +130,9 @@ function formatHeight(decimeters) {
  * @returns {string}
  */
 function formatWeight(hectograms) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
-}
+  let result = (hectograms / 10);
+
+  return result.toFixed(1).replace(".", ",") + " kg";}
 
 /**
  * ★★ getDescription : la description la plus récente, en français, sur une seule ligne.
