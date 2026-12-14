@@ -301,8 +301,35 @@ function showDetail(id) {
   }
   currentPokemon = pokemon;
 
-  // TODO ★★★ À toi de jouer : remplis la fiche avec ce Pokémon (spécification ci-dessus).
-  // Pourquoi, découpage et indices : page de l'étape 2, section « showDetail ».
+  // 1. Les textes simples
+  document.querySelector('#detail-name').textContent = pokemon.name;
+  document.querySelector('#detail-number').textContent = `#${pokemon.number}`;
+  document.querySelector('#detail-weight').textContent = pokemon.weight;
+  document.querySelector('#detail-height').textContent = pokemon.height;
+  document.querySelector('#detail-description').textContent = pokemon.description;
+  // Les capacités : une par ligne
+  document.querySelector('#detail-abilities').textContent = pokemon.abilities.join('\n');
+
+  // 2. L'image, avec le nom en alt (ici elle n'est pas décorative)
+  const image = document.querySelector('#detail-image');
+  image.src = pokemon.image;
+  image.alt = pokemon.name;
+
+  // 3. Le type principal colore la fiche
+  document.querySelector('#view-detail').dataset.type = pokemon.types[0].key;
+
+  // 4. Les types et les stats : on vide d'abord, puis on remplit
+  const typesElement = document.querySelector('#detail-types');
+  typesElement.replaceChildren();
+  pokemon.types.forEach((type) => typesElement.append(createTypePill(type)));
+
+  const statsElement = document.querySelector('#detail-stats');
+  statsElement.replaceChildren();
+  pokemon.stats.forEach((stat) => statsElement.append(createStatRow(stat)));
+
+  // 5. Les flèches : pas de précédent sur le n° 1, pas de suivant sur le dernier
+  document.querySelector('#detail-prev').disabled = pokemon.id === 1;
+  document.querySelector('#detail-next').disabled = pokemon.id === allPokemons.length;
 
   // Fourni : le bouton de l'équipe (étape 3), puis l'affichage de la fiche.
   updateTeamButton(pokemon);
