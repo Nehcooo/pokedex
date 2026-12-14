@@ -144,8 +144,25 @@ function normalize(text) {
  * @returns {Pokemon[]}
  */
 function getVisiblePokemons() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  // 1. Ce que l'utilisateur cherche, sans majuscules ni accents
+  const query = normalize(criteria.query.trim());
+  // Bonus : "#007" ou "007" cherche aussi par numéro
+  const numberQuery = query.replace('#', '');
+
+  // 2. On garde les Pokémon dont le nom (ou le numéro) contient la recherche.
+  //    filter renvoie un nouveau tableau : allPokemons n'est pas touché.
+  const visible = allPokemons.filter((pokemon) =>
+    normalize(pokemon.name).includes(query) || pokemon.number.includes(numberQuery)
+  );
+
+  // 3. On trie cette copie selon le critère choisi
+  if (criteria.sort === 'name') {
+    visible.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  } else {
+    visible.sort((a, b) => a.id - b.id);
+  }
+
+  return visible;
 }
 
 /** Fourni : affiche la liste selon les critères actuels. */
