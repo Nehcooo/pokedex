@@ -229,8 +229,15 @@ function getTypes(rawTypes, typesList) {
  * @returns {string[]}
  */
 function getAbilities(rawAbilities, abilitiesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
-}
+  let data = [];
+
+  rawAbilities.map((raw) => {
+    let label = abilitiesList.find((element) => element.name === raw.ability).names.fr;
+
+    data.push(label);
+  });
+
+  return data;}
 
 /**
  * ★★ getStats : les six statistiques, avec leur libellé français.
