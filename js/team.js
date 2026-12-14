@@ -67,7 +67,22 @@ function removeFromTeam(id) {
  * @returns {{ok: boolean, message: string}}
  */
 function addToTeam(id) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « addToTeam ».
+  // 1. On retrouve le Pokémon, pour avoir son nom dans les messages
+  const pokemon = allPokemons.find((item) => item.id === id);
+
+  // 2. Règle « pas de doublon »
+  if (isInTeam(id)) {
+    return { ok: false, message: `${pokemon.name} est déjà dans votre équipe.` };
+  }
+
+  // 3. Règle « 6 au maximum »
+  if (team.length >= TEAM_MAX) {
+    return { ok: false, message: `Équipe complète (${TEAM_MAX}/${TEAM_MAX}) : retirez un Pokémon depuis Mon équipe.` };
+  }
+
+  // 4. Tout est bon : on ajoute à la fin
+  team.push(id);
+  return { ok: true, message: `${pokemon.name} rejoint votre équipe !` };
 }
 
 /**
