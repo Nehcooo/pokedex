@@ -180,7 +180,22 @@ function renderTeam() {
  *   - le bloc de fin (le formulaire et le premier renderTeam) est fourni : laisse-le.
  */
 function setupTeam() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « setupTeam ».
+  // Le bouton de la fiche : ajoute ou retire le Pokémon affiché
+  document.querySelector('#team-toggle').addEventListener('click', () => {
+    if (isInTeam(currentPokemon.id)) {
+      // Retrait : pas de message
+      removeFromTeam(currentPokemon.id);
+      renderTeam();
+      updateTeamButton(currentPokemon);
+    } else {
+      const result = addToTeam(currentPokemon.id);
+      renderTeam();
+      updateTeamButton(currentPokemon);
+      // Le message en dernier : updateTeamButton vient de le vider
+      showDetailMessage(result.message);
+    }
+  });
+
   // TODO ★★★ Les boutons × de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
 
   // Fourni : mardi, PHP traitera ce formulaire. Pour l'instant, on bloque l'envoi.

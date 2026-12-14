@@ -79,6 +79,8 @@ function createCard(pokemon) {
   button.type = 'button';
   button.className = 'card';
   button.dataset.id = pokemon.id;
+  // La carte naît déjà marquée si son Pokémon est dans l'équipe (sinon une recherche efface la marque)
+  button.classList.toggle('card-in-team', isInTeam(pokemon.id));
   button.append(number, image, name);
 
   // 5. Le <li> qui contient le bouton
