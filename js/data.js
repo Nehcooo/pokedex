@@ -237,7 +237,8 @@ function getAbilities(rawAbilities, abilitiesList) {
     data.push(label);
   });
 
-  return data;}
+  return data;
+}
 
 /**
  * ★★ getStats : les six statistiques, avec leur libellé français.
@@ -266,8 +267,13 @@ function getAbilities(rawAbilities, abilitiesList) {
  * @returns {{key: string, label: string, value: number}[]}
  */
 function getStats(rawStats) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getStats ».
-}
+  let data = [];
+
+  rawStats.map((raw) => {
+    data.push({ key: raw.stat, label: STAT_LABELS[raw.stat], value: raw.base_stat });
+  });
+
+  return data;}
 
 /**
  * ★★ toPokemon : l'assemblage. Transforme un Pokémon brut en Pokémon propre (voir le type Pokemon
