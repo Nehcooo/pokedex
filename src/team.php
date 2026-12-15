@@ -59,10 +59,19 @@ function addToTeam(PDO $db, int $id): array
         return ['ok' => false, 'message' => "Ce Pokémon n'existe pas."];
     }
 
-    // TODO 6 ★★ À toi de jouer (après le TODO 5) : les deux règles de lundi. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 6 ».
-
-    // 2. Tout est bon : on ajoute à la fin et on range l'équipe dans le casier
     $team = getTeam();
+
+    // 2. Pas de doublon
+    if (in_array($id, $team, true)) {
+        return ['ok' => false, 'message' => "$name est déjà dans votre équipe."];
+    }
+
+    // 3. 6 au maximum
+    if (count($team) >= TEAM_MAX) {
+        return ['ok' => false, 'message' => 'Équipe complète (' . TEAM_MAX . '/' . TEAM_MAX . ') : retirez un Pokémon depuis Mon équipe.'];
+    }
+
+    // 4. Tout est bon : on ajoute à la fin et on range l'équipe dans le casier
     $team[] = $id;
     $_SESSION['team'] = $team;
 
