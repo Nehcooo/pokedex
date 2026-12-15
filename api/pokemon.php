@@ -6,5 +6,15 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
 require __DIR__ . '/../src/pokemon.php';
 
-// TODO 5 ★★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 5 ».
-sendJson(['error' => 'Étape 5 : api/pokemon.php est à écrire (bonus ★★★).'], 501);
+// L'id vient de l'adresse : un nombre entier, ou false (« abc », « 1 OR 1=1 », absent)
+$id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+if ($id === false) {
+    sendJson(['error' => 'Identifiant invalide : un nombre entier est attendu.'], 400);
+}
+
+$pokemon = findPokemon(getDb(), $id);
+if ($pokemon === null) {
+    sendJson(['error' => 'Pokémon introuvable.'], 404);
+}
+
+sendJson($pokemon);
