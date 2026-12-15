@@ -28,8 +28,11 @@ function getTeam(): array
  */
 function findPokemonName(PDO $db, int $id): ?string
 {
-    // TODO 3 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 3 ».
-    return null;
+    $statement = $db->prepare('SELECT name FROM pokemon WHERE id = :id');
+    $statement->execute(['id' => $id]);
+    // fetchColumn : la première colonne de la ligne, ou false s'il n'y a pas de ligne
+    $name = $statement->fetchColumn();
+    return $name === false ? null : $name;
 }
 
 /**
@@ -50,9 +53,20 @@ function findPokemonName(PDO $db, int $id): ?string
  */
 function addToTeam(PDO $db, int $id): array
 {
-    // TODO 4 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 4 ».
+    // 1. Le Pokémon doit exister (et on a besoin de son nom pour les messages)
+    $name = findPokemonName($db, $id);
+    if ($name === null) {
+        return ['ok' => false, 'message' => "Ce Pokémon n'existe pas."];
+    }
+
     // TODO 6 ★★ À toi de jouer (après le TODO 5) : les deux règles de lundi. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 6 ».
-    return ['ok' => false, 'message' => "Étape 6 : l'ajout est à écrire dans src/team.php (fonction addToTeam)."];
+
+    // 2. Tout est bon : on ajoute à la fin et on range l'équipe dans le casier
+    $team = getTeam();
+    $team[] = $id;
+    $_SESSION['team'] = $team;
+
+    return ['ok' => true, 'message' => "$name rejoint votre équipe !"];
 }
 
 /**
@@ -68,5 +82,6 @@ function addToTeam(PDO $db, int $id): array
  */
 function removeFromTeam(int $id): void
 {
-    // TODO 5 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 5 ».
+    // On garde tous les id sauf celui-là ; array_values renumérote (0, 1, 2…) pour rester une vraie liste
+    $_SESSION['team'] = array_values(array_filter(getTeam(), fn (int $teamId) => $teamId !== $id));
 }
