@@ -14,13 +14,34 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $team = getTeam();
 
-// TODO 1 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 1 ».
-//   - le nom de l'équipe : $_POST['name'], sans les espaces autour ;
-//   - si ce nom est vide ou fait plus de 40 caractères, ou si l'équipe est vide :
-//     redirige vers my-teams.php?error=1, puis arrête le script.
-$name = '';
+// 1. Le nom de l'équipe, sans les espaces autour
+$name = trim($_POST['name'] ?? '');
 
-// TODO 2 ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 7, section « TODO 2 ».
-//   - avec des requêtes préparées : un INSERT dans team, puis un INSERT dans team_member par Pokémon
-//     (team_id, pokemon_id et position, de 1 à 6) ;
-//   - puis redirige vers my-teams.php?saved=<l'id de la nouvelle équipe>.
+// 2. On ne fait jamais confiance au formulaire : nom vide, trop long (VARCHAR(40)) ou équipe vide → refus
+//    mb_strlen compte les caractères (« É » = 1), strlen compterait les octets
+if ($name === '' || mb_strlen($name) > 40 || count($team) === 0) {
+    header('Location: my-teams.php?error=1');
+    exit; // sans exit, PHP continuerait et enregistrerait quand même
+}
+
+// 3. L'équipe : le nom vient du visiteur, donc requête préparée
+$db = getDb();
+
+$statement = $db->prepare('INSERT INTO team (name) VALUES (:name)');
+$statement->execute(['name' => $name]);
+// L'id que MySQL vient de donner à l'équipe
+$teamId = (int) $db->lastInsertId();
+
+// 4. Ses membres : la requête est préparée une fois, puis exécutée pour chaque Pokémon
+$statement = $db->prepare('INSERT INTO team_member (team_id, pokemon_id, position) VALUES (:team_id, :pokemon_id, :position)');
+foreach ($team as $index => $pokemonId) {
+    $statement->execute([
+        'team_id' => $teamId,
+        'pokemon_id' => $pokemonId,
+        'position' => $index + 1, // les index commencent à 0, les positions à 1
+    ]);
+}
+
+// 5. Post/Redirect/Get : un F5 sur la page suivante ne renverra pas le formulaire
+header('Location: my-teams.php?saved=' . $teamId);
+exit;
