@@ -12,6 +12,13 @@ services:
       - db-data:/var/lib/mysql
       - ./database:/docker-entrypoint-initdb.d:ro
 
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+
   # TODO ★ step 9 « L'application en compose » : a service app, built from the Dockerfile,
   #   on the port 8080, with the settings of the database (DB_HOST, DB_PASSWORD).
 
