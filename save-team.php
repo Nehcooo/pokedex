@@ -14,34 +14,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $team = getTeam();
 
-// 1. Le nom de l'équipe, sans les espaces autour
+// 1. Lire et valider : le nom, sans les espaces autour.
 $name = trim($_POST['name'] ?? '');
-
-// 2. On ne fait jamais confiance au formulaire : nom vide, trop long (VARCHAR(40)) ou équipe vide → refus
-//    mb_strlen compte les caractères (« É » = 1), strlen compterait les octets
 if ($name === '' || mb_strlen($name) > 40 || count($team) === 0) {
     header('Location: my-teams.php?error=1');
-    exit; // sans exit, PHP continuerait et enregistrerait quand même
+    exit;
 }
 
-// 3. L'équipe : le nom vient du visiteur, donc requête préparée
 $db = getDb();
 
+// 2. L'équipe, puis l'id que la base vient de lui donner.
 $statement = $db->prepare('INSERT INTO team (name) VALUES (:name)');
 $statement->execute(['name' => $name]);
-// L'id que MySQL vient de donner à l'équipe
 $teamId = (int) $db->lastInsertId();
 
-// 4. Ses membres : la requête est préparée une fois, puis exécutée pour chaque Pokémon
+// 3. Un membre par Pokémon, dans l'ordre de l'équipe (position de 1 à 6).
 $statement = $db->prepare('INSERT INTO team_member (team_id, pokemon_id, position) VALUES (:team_id, :pokemon_id, :position)');
 foreach ($team as $index => $pokemonId) {
-    $statement->execute([
-        'team_id' => $teamId,
-        'pokemon_id' => $pokemonId,
-        'position' => $index + 1, // les index commencent à 0, les positions à 1
-    ]);
+    $statement->execute(['team_id' => $teamId, 'pokemon_id' => $pokemonId, 'position' => $index + 1]);
 }
 
-// 5. Post/Redirect/Get : un F5 sur la page suivante ne renverra pas le formulaire
+// Post/Redirect/Get : recharger la page suivante n'enregistre pas l'équipe une deuxième fois.
 header('Location: my-teams.php?saved=' . $teamId);
 exit;

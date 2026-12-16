@@ -9,16 +9,14 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
 require __DIR__ . '/../src/team.php';
 
-// Ouvre le casier du visiteur (cookie PHPSESSID) : $_SESSION survit d'une requête à l'autre
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     sendJson(['team' => getTeam()]);
 }
 
-// Les champs envoyés par le JavaScript (FormData), comme un formulaire
 $action = $_POST['action'] ?? '';
-// Un texte qui n'est pas un entier devient false, puis 0 : un id qui n'existe pas
+// filter_var : le nombre entier, ou false (donc 0) pour "abc", "1 OR 1=1"…
 $id = (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
 
 if ($action === 'add') {
